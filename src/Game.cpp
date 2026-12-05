@@ -10,6 +10,10 @@ bool Game::load(const std::filesystem::path& assetsFolder) {
         std::cout << "Error loading font" << std::endl;
         return false;
     }
+    if (!icon_.loadFromFile(assetsFolder / "icon.png")) {
+        std::cout << "Error loading icon" << std::endl;
+        return false;
+    }
     if (!audio_.load(assetsFolder)) return false;
 
     storage_.open(assetsFolder.parent_path());
@@ -23,9 +27,10 @@ bool Game::load(const std::filesystem::path& assetsFolder) {
 }
 
 void Game::run() {
-    sf::RenderWindow window(sf::VideoMode({config::WINDOW_WIDTH, config::WINDOW_HEIGHT}), "Tetris",
+    sf::RenderWindow window(sf::VideoMode({config::WINDOW_WIDTH, config::WINDOW_HEIGHT}), "Block Drop",
                             sf::Style::Titlebar | sf::Style::Close);
     window.setFramerateLimit(config::FRAME_RATE);
+    window.setIcon(icon_);
 
     while (window.isOpen()) {
         handleEvents(window);

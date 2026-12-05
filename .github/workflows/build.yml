@@ -27,8 +27,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: tetris-${{ runner.os }}
-          path: build/Tetris-*.zip
+          name: blockdrop-${{ runner.os }}
+          path: build/BlockDrop-*.zip
 
   # Publishes the ZIPs as a downloadable release when a tag such as v1.0.0 is pushed.
   release:
