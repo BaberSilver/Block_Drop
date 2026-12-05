@@ -13,7 +13,12 @@ FetchContent_Declare(SFML
     SYSTEM)
 FetchContent_MakeAvailable(SFML)
 
-add_executable(main src/main.cpp)
+add_executable(main
+    src/main.cpp
+    src/Game.cpp
+    src/Board.cpp
+    src/Renderer.cpp
+    src/ShapeLibrary.cpp)
 target_compile_features(main PRIVATE cxx_std_17)
 target_link_libraries(main PRIVATE SFML::Graphics)
 
