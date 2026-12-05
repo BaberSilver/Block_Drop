@@ -18,3 +18,4 @@ target_compile_features(main PRIVATE cxx_std_17)
 target_link_libraries(main PRIVATE SFML::Graphics)
 
 set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT main)
+target_compile_definitions(main PRIVATE ASSET_DIR="${CMAKE_CURRENT_SOURCE_DIR}/src/")
