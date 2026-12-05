@@ -17,6 +17,8 @@ public:
     void drawFallingPiece(const Piece& piece);
     void drawNextPiece(const Piece& piece);
     void drawScore(const Score& score);
+    void drawMenu();
+    void drawOverlay(const std::string& title, const std::string& hint);
 
 private:
     sf::RenderWindow& window_;
@@ -27,5 +29,5 @@ private:
     void drawShape(const Piece& piece, sf::Vector2f origin, int firstRow);
     void drawText(const std::string& text, unsigned size, sf::Vector2f position);
     void drawStat(const std::string& label, int value, float y);
-
+    void drawCenteredText(const std::string& text, unsigned size,float centerX, float y);    
 };

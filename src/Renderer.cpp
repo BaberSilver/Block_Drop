@@ -22,6 +22,14 @@ constexpr float BORDER_THICKNESS = 3.f;
 constexpr float CELL_GAP = 1.f;
 constexpr unsigned LABEL_SIZE = 18;
 constexpr unsigned VALUE_SIZE = 28;
+constexpr unsigned HEADING_SIZE = 30;
+constexpr unsigned TITLE_SIZE = 72;
+
+const sf::Color OVERLAY_SHADE(0, 0, 0, 210);
+constexpr float OVERLAY_Y = 230.f;
+constexpr float OVERLAY_HEIGHT = 130.f;
+constexpr float WINDOW_CENTER_X = config::WINDOW_WIDTH / 2.f;
+constexpr float BOARD_CENTER_X = config::BOARD_X + config::COLS * config::CELL / 2.f;
 
 sf::Vector2f cellPosition(sf::Vector2f origin, int row, int col) {
     return {origin.x + col * config::CELL, origin.y + row * config::CELL};
@@ -66,6 +74,32 @@ void Renderer::drawScore(const Score& score) {
 void Renderer::drawStat(const std::string& label, int value, float y) {
     drawText(label, LABEL_SIZE, {config::STATS_X, y});
     drawText(std::to_string(value), VALUE_SIZE, {config::STATS_X, y + config::STATS_VALUE_OFFSET});
+}
+
+
+void Renderer::drawMenu() {
+    drawCenteredText("TETRIS", TITLE_SIZE, WINDOW_CENTER_X, 140.f);
+    drawCenteredText("PRESS ENTER TO PLAY", HEADING_SIZE, WINDOW_CENTER_X, 290.f);
+    drawCenteredText("ARROWS  move and rotate", LABEL_SIZE, WINDOW_CENTER_X, 400.f);
+    drawCenteredText("SPACE  hard drop", LABEL_SIZE, WINDOW_CENTER_X, 435.f);
+    drawCenteredText("P  pause     ESC  menu", LABEL_SIZE, WINDOW_CENTER_X, 470.f);
+}
+
+void Renderer::drawOverlay(const std::string& title, const std::string& hint) {
+    sf::RectangleShape shade({config::COLS * config::CELL, OVERLAY_HEIGHT});
+    shade.setPosition({config::BOARD_X, OVERLAY_Y});
+    shade.setFillColor(OVERLAY_SHADE);
+    window_.draw(shade);
+
+    drawCenteredText(title, HEADING_SIZE, BOARD_CENTER_X, OVERLAY_Y + 25.f);
+    drawCenteredText(hint, LABEL_SIZE, BOARD_CENTER_X, OVERLAY_Y + 80.f);
+}
+
+void Renderer::drawCenteredText(const std::string& text, unsigned size, float centerX, float y) {
+    sf::Text label(font_, text, size);
+    const float width = label.getLocalBounds().size.x;
+    label.setPosition({centerX - width / 2.f, y});
+    window_.draw(label);
 }
 
 void Renderer::drawBorder() {

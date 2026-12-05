@@ -4,10 +4,12 @@
 #include <optional>
 
 #include "Board.h"
-#include "ShapeLibrary.h"
+#include "Renderer.h"
 #include "Score.h"
+#include "ShapeLibrary.h"
 
-enum class Action { MoveLeft, MoveRight, Rotate, SoftDrop, HardDrop };
+enum class Action { MoveLeft, MoveRight, Rotate, SoftDrop, HardDrop, Confirm, Pause, Back };
+enum class GameState { Menu, Playing, Paused, Over };
 
 class Game {
 public:
@@ -22,12 +24,17 @@ private:
     Piece currentPiece_{};
     Piece nextPiece_{};
     sf::Clock fallClock_;
-    bool isOver_ = false;
+    GameState state_ = GameState::Menu;
     bool isHardDropHeld_ = false;
 
     void handleEvents(sf::RenderWindow& window);
     void handleKeyPress(sf::Keyboard::Key key);
     void perform(Action action);
+    void controlPiece(Action action);
+
+    void startNewGame();
+    void pause();
+    void resume();
 
     void update();
     void moveDownOrLock();
@@ -35,5 +42,6 @@ private:
     void lockCurrentPiece();
     void spawnNextPiece();
 
-    void drawGameScreen(sf::RenderWindow& window);
+    void draw(sf::RenderWindow& window);
+    void drawMatch(Renderer& renderer);
 };
