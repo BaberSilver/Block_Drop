@@ -1,8 +1,8 @@
 #include "ShapeLibrary.h"
 
-#include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <string>
 
 namespace {
 
@@ -21,7 +21,7 @@ bool readCells(std::istream& input, std::array<int, config::SHAPE_CELLS>& cells)
 
 }
 
-bool ShapeLibrary::load(const std::string& path) {
+bool ShapeLibrary::load(const std::filesystem::path& path) {
     std::ifstream file(path);
     if (!file) {
         std::cout << "Error opening " << path << std::endl;
@@ -51,9 +51,4 @@ bool ShapeLibrary::load(const std::string& path) {
 
 Piece ShapeLibrary::makePiece(int type) const {
     return {type, shapes_[type - 1], config::SPAWN_X, config::SPAWN_Y};
-}
-
-Piece ShapeLibrary::randomPiece() const {
-    const int type = std::rand() % config::PIECE_TYPES + 1;
-    return makePiece(type);
 }

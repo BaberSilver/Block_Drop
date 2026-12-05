@@ -1,13 +1,12 @@
-#include <cstdlib>
-#include <ctime>
+#include <filesystem>
 
 #include "Game.h"
 
-int main() {
-    srand(time(0));
+int main(int, char* argv[]) {
+    const auto executableFolder = std::filesystem::absolute(argv[0]).parent_path();
 
     Game game;
-    if (!game.loadAssets()) return 1;
+    if (!game.load(executableFolder / "assets")) return 1;
 
     game.run();
     return 0;

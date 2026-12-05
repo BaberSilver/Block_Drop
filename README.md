@@ -1,117 +1,114 @@
-# CMake SFML Project Template
+# Tetris SFML
 
-This repository template should allow for a fast and hassle-free kick start of your next SFML project using CMake.
-Thanks to [GitHub's nature of templates](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template), you can fork this repository without inheriting its Git history.
+A falling-block puzzle game written in C++17 with [SFML 3](https://www.sfml-dev.org/), with saved games, a hold piece, changeable keys, mouse play and several themes.
 
-The template starts out very basic, but might receive additional features over time:
+## Download
 
-- Basic CMake script to build your project and link SFML on any operating system
-- Basic [GitHub Actions](https://github.com/features/actions) script for all major platforms
+Get the ZIP for your system from the [Releases page](https://github.com/BaberSilver/Tetris_SFML/releases), unzip it and keep the `assets` folder next to the program.
 
-## Quick start
+| System | How to start |
+|---|---|
+| Windows | Double-click `main.exe` |
+| Linux | Run `./main` from the unzipped folder |
 
-### Command line
+## Features
 
-1. Install [Git](https://git-scm.com/downloads) and [CMake](https://cmake.org/download/). Use your system's package manager if available.
-2. Follow [GitHub's instructions](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template) for how to use their project template feature to create your own project. If you don't want to use GitHub, see the section below.
-3. Clone your new GitHub repo and open the repo in your text editor of choice.
-4. Open [CMakeLists.txt](CMakeLists.txt). Rename the project and the target name of the executable to whatever name you want. Make sure to change all occurrences.
-5. If you want to add or remove any .cpp files, change the source files listed in the `add_executable` call in CMakeLists.txt to match the source files your project requires. If you plan on keeping the default main.cpp file then no changes are required.
-6. If your code uses the Audio or Network modules then add `SFML::Audio` or `SFML::Network` to the `target_link_libraries` call alongside the existing `SFML::Graphics` library that is being linked.
-7. If you use Linux, install SFML's dependencies using your system package manager. On Ubuntu and other Debian-based distributions you can use the following commands:
-   ```
-   sudo apt update
-   sudo apt install \
-       libxrandr-dev \
-       libxcursor-dev \
-       libxi-dev \
-       libudev-dev \
-       libfreetype-dev \
-       libflac-dev \
-       libvorbis-dev \
-       libgl1-mesa-dev \
-       libegl1-mesa-dev \
-       libfreetype-dev \
-       libharfbuzz-dev \
-       libmbedtls-dev \
-       libssh2-1-dev
-   ```
-8. Configure and build your project. Most popular IDEs support CMake projects with very little effort on your part.
+- Hold piece, next-piece preview and ghost piece
+- All seven shapes are dealt before any set repeats
+- Your unfinished game is saved, so you can continue it later
+- Rebindable keys and optional mouse play
+- Three themes and three block styles
+- Three music tracks, sound effects and separate volume settings
+- Selectable start level, with speed increasing as you clear lines
 
-   - [VS Code](https://code.visualstudio.com) via the [CMake extension](https://code.visualstudio.com/docs/cpp/cmake-linux)
-   - [Visual Studio](https://docs.microsoft.com/en-us/cpp/build/cmake-projects-in-visual-studio?view=msvc-170)
-   - [CLion](https://www.jetbrains.com/clion/features/cmake-support.html)
-   - [Qt Creator](https://doc.qt.io/qtcreator/creator-project-cmake.html)
+## Controls
 
-   Using CMake from the command line is straightforward as well.
-   Be sure to run these commands in the root directory of the project you just created.
+| Action | Default key | Mouse (turn on **Mouse Play** in Options) |
+|---|---|---|
+| Move | Left / Right | Move the pointer over the board |
+| Rotate | Up | Right click |
+| Soft drop | Down | Scroll down |
+| Hard drop | Space | Left click on the board |
+| Hold | C | Middle click |
+| Pause | P | Left click outside the board |
+| Menu | Esc | Right click while paused |
+| Mute | M | |
 
-   ```
-   cmake -B build
-   cmake --build build
-   ```
+Game keys can be changed under **Options → Change Keys**. Esc, Enter and M are reserved. Menus can always be used with the mouse.
 
-9. Enjoy!
+## Scoring
 
-### Visual Studio
+| Rows cleared at once | Points (multiplied by the level) |
+|---|---|
+| 1 | 100 |
+| 2 | 300 |
+| 3 | 500 |
+| 4 | 800 |
 
-Using a Visual Studio workspace is the simplest way to get started on windows.
+The level goes up every 10 cleared rows.
 
-1. Ensure you have the [required components installed](https://learn.microsoft.com/en-us/cpp/build/cmake-projects-in-visual-studio#installation).
-2. Follow [GitHub's instructions](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template) for how to use their project template feature to create your own project.
-3. If you have already cloned this repo, you can [open the folder](https://learn.microsoft.com/en-us/cpp/build/cmake-projects-in-visual-studio0#ide-integration).
-4. If not, you can [clone it directly in Visual Studio](https://learn.microsoft.com/en-us/visualstudio/get-started/tutorial-open-project-from-repo).
+## Saved data
 
-Visual Studio should automatically configure the CMake project, then you can build and run as normal through Visual Studio. See the links above for more details.
+| System | Folder |
+|---|---|
+| Linux | `~/.local/share/Tetris_SFML/` (or `$XDG_DATA_HOME/Tetris_SFML/`) |
+| Windows | `%APPDATA%\Tetris_SFML\` |
 
-## Upgrading SFML
+## Build from source
 
-SFML is found via CMake's [FetchContent](https://cmake.org/cmake/help/latest/module/FetchContent.html) module.
-FetchContent automatically downloads SFML from GitHub and builds it alongside your own code.
-Beyond the convenience of not having to install SFML yourself, this ensures ABI compatibility and simplifies things like specifying static versus shared libraries.
+You need Git, CMake 3.28 or newer and a C++17 compiler. CMake downloads and builds SFML, so the first build takes a while.
 
-Modifying what version of SFML you want is as easy as changing the `GIT_TAG` argument.
-Currently it uses SFML 3 via the `3.1.0` tag.
+On Ubuntu or Debian, install the libraries SFML needs:
 
-## But I want to...
+```bash
+sudo apt update
+sudo apt install libxrandr-dev libxcursor-dev libxi-dev libudev-dev libfreetype-dev \
+    libflac-dev libvorbis-dev libgl1-mesa-dev libegl1-mesa-dev libharfbuzz-dev \
+    libmbedtls-dev libssh2-1-dev
+```
 
-Modify CMake options by adding them as configuration parameters (with a `-D` flag) or by modifying the contents of CMakeCache.txt and rebuilding.
+Then build and run:
 
-### Not use GitHub
+```bash
+git clone https://github.com/BaberSilver/Tetris_SFML.git
+cd Tetris_SFML
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+./build/bin/main
+```
 
-You can use this project without a GitHub account by [downloading the contents](https://github.com/SFML/cmake-sfml-project/archive/refs/heads/master.zip) of the repository as a ZIP archive and unpacking it locally.
-This approach also avoids using Git entirely if you would prefer to not do that.
+With Visual Studio on Windows, the program is at `build\bin\Release\main.exe`.
 
-### Change Compilers
+To create a ZIP for sharing:
 
-See the variety of [`CMAKE_<LANG>_COMPILER`](https://cmake.org/cmake/help/latest/variable/CMAKE_LANG_COMPILER.html) options.
-In particular you'll want to modify `CMAKE_CXX_COMPILER` to point to the C++ compiler you wish to use.
+```bash
+cd build
+cpack -C Release
+```
 
-### Change Compiler Optimizations
+## Project layout
 
-CMake abstracts away specific optimizer flags through the [`CMAKE_BUILD_TYPE`](https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html) option.
-By default this project recommends `Release` builds which enable optimizations.
-Other build types include `Debug` builds which enable debug symbols but disable optimizations.
-If you're using a multi-configuration generator (as is often the case on Windows), you can modify the [`CMAKE_CONFIGURATION_TYPES`](https://cmake.org/cmake/help/latest/variable/CMAKE_CONFIGURATION_TYPES.html#variable:CMAKE_CONFIGURATION_TYPES) option.
+| Path | Contents |
+|---|---|
+| `src/Match.*`, `src/Board.*` | Game rules and the grid |
+| `src/Game*.cpp` | Game flow, input and menu handling |
+| `src/Renderer.*`, `src/Theme.h` | Drawing and designs |
+| `src/Audio.*` | Music and sound effects |
+| `src/Settings.*`, `src/Storage.*`, `src/Controls.h` | Preferences, key bindings and saving |
+| `assets/` | Font, shapes and audio |
+| `tools/generate_audio.py` | Regenerates the audio files |
 
-### Change Generators
+## Roadmap
 
-While CMake will attempt to pick a suitable default generator, some systems offer a number of generators to choose from.
-Ubuntu, for example, offers Makefiles and Ninja as two potential options.
-For a list of generators, click [here](https://cmake.org/cmake/help/latest/manual/cmake-generators.7.html).
-To modify the generator you're using you must reconfigure your project providing a `-G` flag with a value corresponding to the generator you want.
-You can't simply modify an entry in the CMakeCache.txt file unlike the above options.
-Then you may rebuild your project with this new generator.
+- Android version with touch controls
+- Installers for Windows and Linux
 
-## More Reading
+## Credits and license
 
-Here are some useful resources if you want to learn more about CMake:
+- Code license: see [LICENSE.md](LICENSE.md)
+- Library: [SFML](https://www.sfml-dev.org/) (zlib/png license)
+- Font: [Orbitron](https://fonts.google.com/specimen/Orbitron) (SIL Open Font License)
+- Music: public-domain melodies ("Korobeiniki", "Ode to Joy", Minuet in G), synthesized by the included script
+- Project setup started from the [SFML CMake template](https://github.com/SFML/cmake-sfml-project)
 
-- [Official CMake Tutorial](https://cmake.org/cmake/help/latest/guide/tutorial/)
-- [How to Use CMake Without the Agonizing Pain - Part 1](https://alexreinking.com/blog/how-to-use-cmake-without-the-agonizing-pain-part-1.html)
-- [How to Use CMake Without the Agonizing Pain - Part 2](https://alexreinking.com/blog/how-to-use-cmake-without-the-agonizing-pain-part-2.html)
-- [Better CMake YouTube series by Jefferon Amstutz](https://www.youtube.com/playlist?list=PL8i3OhJb4FNV10aIZ8oF0AA46HgA2ed8g)
-
-## License
-
-The source code is dual licensed under Public Domain and MIT -- choose whichever you prefer.
+This is an unofficial fan project. It is not affiliated with or endorsed by The Tetris Company. Tetris is their trademark.

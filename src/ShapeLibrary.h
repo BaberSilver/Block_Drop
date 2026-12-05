@@ -1,15 +1,14 @@
 #pragma once
 
 #include <array>
-#include <string>
+#include <filesystem>
 
 #include "Piece.h"
 
 class ShapeLibrary {
 public:
-    bool load(const std::string& path);
+    bool load(const std::filesystem::path& path);
     Piece makePiece(int type) const;
-    Piece randomPiece() const;
 
 private:
     std::array<std::array<int, config::SHAPE_CELLS>, config::PIECE_TYPES> shapes_{};

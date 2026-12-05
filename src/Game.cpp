@@ -1,210 +1,179 @@
 #include "Game.h"
 
 #include <iostream>
-#include <optional>
+#include <string>
 
-namespace {
+bool Game::load(const std::filesystem::path& assetsFolder) {
+    if (!shapes_.load(assetsFolder / "shapes.txt")) return false;
 
-std::optional<Action> toAction(sf::Keyboard::Key key) {
-    switch (key) {
-        case sf::Keyboard::Key::Left:   return Action::MoveLeft;
-        case sf::Keyboard::Key::Right:  return Action::MoveRight;
-        case sf::Keyboard::Key::Up:     return Action::Rotate;
-        case sf::Keyboard::Key::Down:   return Action::SoftDrop;
-        case sf::Keyboard::Key::Space:  return Action::HardDrop;
-        case sf::Keyboard::Key::Enter:  return Action::Confirm;
-        case sf::Keyboard::Key::P:      return Action::Pause;
-        case sf::Keyboard::Key::Escape: return Action::Back;
-        default:                        return std::nullopt;
-    }
-}
-
-}
-
-bool Game::loadAssets() {
-    if (!shapes_.load(ASSET_DIR "shapes.txt")) return false;
-
-    if (!font_.openFromFile(ASSET_DIR "Orbitron-Bold.ttf")) {
+    if (!font_.openFromFile(assetsFolder / "Orbitron-Bold.ttf")) {
         std::cout << "Error loading font" << std::endl;
         return false;
     }
+    if (!audio_.load(assetsFolder)) return false;
+
+    storage_.open(assetsFolder.parent_path());
+    storage_.loadSettings(settings_);
+    audio_.apply(settings_);
+
+    fallClock_.reset();
+    storage_.loadMatch(match_);
+    showMainMenu();
     return true;
 }
 
 void Game::run() {
-    sf::RenderWindow window(sf::VideoMode({config::WINDOW_WIDTH, config::WINDOW_HEIGHT}), "Tetris");
+    sf::RenderWindow window(sf::VideoMode({config::WINDOW_WIDTH, config::WINDOW_HEIGHT}), "Tetris",
+                            sf::Style::Titlebar | sf::Style::Close);
     window.setFramerateLimit(config::FRAME_RATE);
 
     while (window.isOpen()) {
         handleEvents(window);
+        if (isQuitRequested_) window.close();
+        if (!window.isOpen()) break;
+
         update();
         draw(window);
     }
-}
-
-void Game::handleEvents(sf::RenderWindow& window) {
-    while (const std::optional event = window.pollEvent()) {
-        if (event->is<sf::Event::Closed>())
-            window.close();
-
-        if (event->is<sf::Event::FocusLost>()) {
-            isHardDropHeld_ = false;
-            pause();
-        }
-
-        if (const auto* pressed = event->getIf<sf::Event::KeyPressed>())
-            handleKeyPress(pressed->code);
-
-        if (const auto* released = event->getIf<sf::Event::KeyReleased>()) {
-            if (toAction(released->code) == Action::HardDrop)
-                isHardDropHeld_ = false;
-        }
-    }
-}
-
-void Game::handleKeyPress(sf::Keyboard::Key key) {
-    const std::optional<Action> action = toAction(key);
-    if (!action) return;
-
-    const bool isRepeatedHardDrop = action == Action::HardDrop && isHardDropHeld_;
-    if (isRepeatedHardDrop) return;
-
-    if (action == Action::HardDrop) isHardDropHeld_ = true;
-    perform(*action);
-}
-
-void Game::perform(Action action) {
-    switch (state_) {
-        case GameState::Menu:
-            navigateMenu(action);
-            break;
-        case GameState::Playing:
-            if (action == Action::Pause) pause();
-            else if (action == Action::Back) openMenu();
-            else controlPiece(action);
-            break;
-        case GameState::Paused:
-            if (action == Action::Pause) resume();
-            else if (action == Action::Back) openMenu();
-            break;
-        case GameState::Over:
-            if (action == Action::Confirm) startNewGame();
-            else if (action == Action::Back) openMenu();
-            break;
-    }
-}
-
-void Game::navigateMenu(Action action) {
-    switch (action) {
-        case Action::Rotate:
-        case Action::SoftDrop:
-            menu_.selectOtherOption();
-            break;
-        case Action::Confirm:
-            if (menu_.selected() == MenuOption::Continue) resume();
-            else startNewGame();
-            break;
-        case Action::Back:
-            if (menu_.canContinue()) resume();
-            break;
-        default:
-            break;
-    }
-}
-
-void Game::controlPiece(Action action) {
-    switch (action) {
-        case Action::MoveLeft:  board_.tryMove(currentPiece_, -1, 0); break;
-        case Action::MoveRight: board_.tryMove(currentPiece_, 1, 0);  break;
-        case Action::Rotate:    board_.tryRotate(currentPiece_);      break;
-        case Action::SoftDrop:  moveDownOrLock();                     break;
-        case Action::HardDrop:  hardDrop();                           break;
-        default:                                                      break;
-    }
+    saveMatch();
 }
 
 void Game::startNewGame() {
-    board_ = Board{};
-    score_ = Score{};
-    nextPiece_ = shapes_.randomPiece();
+    match_.start(settings_.startLevel);
     state_ = GameState::Playing;
-    spawnNextPiece();
+    fallClock_.restart();
+    audio_.restartMusic();
+    saveMatch();
 }
 
 void Game::openMenu() {
-    const bool hasUnfinishedGame = state_ != GameState::Over;
-    menu_.open(hasUnfinishedGame);
-    state_ = GameState::Menu;
     fallClock_.stop();
+    saveMatch();
+    showMainMenu();
 }
 
 void Game::pause() {
     if (state_ != GameState::Playing) return;
     state_ = GameState::Paused;
     fallClock_.stop();
+    audio_.pauseMusic();
+    saveMatch();
 }
 
 void Game::resume() {
     state_ = GameState::Playing;
     fallClock_.start();
+    audio_.resumeMusic();
+}
+
+void Game::endGame() {
+    state_ = GameState::Over;
+    audio_.stopMusic();
+    audio_.play(SoundEffect::GameOver);
+    storage_.removeMatch();
+}
+
+void Game::saveMatch() const {
+    if (match_.isInProgress()) storage_.saveMatch(match_);
 }
 
 void Game::update() {
-    const bool isTimeToFall = fallClock_.getElapsedTime().asSeconds() >= score_.fallDelaySeconds();
-    if (state_ != GameState::Playing || !isTimeToFall) return;
+    if (state_ != GameState::Playing) return;
+    if (fallClock_.getElapsedTime().asSeconds() < match_.score().fallDelaySeconds()) return;
 
-    moveDownOrLock();
+    finishTurn(match_.stepDown());
     fallClock_.restart();
 }
 
-void Game::moveDownOrLock() {
-    if (!board_.tryMove(currentPiece_, 0, 1))
-        lockCurrentPiece();
-}
-
-void Game::hardDrop() {
-    currentPiece_ = board_.dropped(currentPiece_);
-    lockCurrentPiece();
-}
-
-void Game::lockCurrentPiece() {
-    if (!board_.lock(currentPiece_)) {
-        state_ = GameState::Over;
-        return;
+void Game::perform(Action action) {
+    switch (action) {
+        case Action::MoveLeft:
+            if (match_.move(-1)) audio_.play(SoundEffect::Move);
+            break;
+        case Action::MoveRight:
+            if (match_.move(1)) audio_.play(SoundEffect::Move);
+            break;
+        case Action::Rotate:
+            if (match_.rotate()) audio_.play(SoundEffect::Rotate);
+            break;
+        case Action::SoftDrop:
+            finishTurn(match_.stepDown());
+            break;
+        case Action::HardDrop:
+            audio_.play(SoundEffect::Drop);
+            finishTurn(match_.hardDrop());
+            break;
+        case Action::Hold:
+            holdPiece();
+            break;
+        case Action::Pause:
+            pause();
+            break;
+        case Action::Count:
+            break;
     }
-
-    score_.addClearedLines(board_.clearFullRows());
-    spawnNextPiece();
 }
 
-void Game::spawnNextPiece() {
-    currentPiece_ = nextPiece_;
-    nextPiece_ = shapes_.randomPiece();
+void Game::holdPiece() {
+    if (!match_.hold()) return;
+
+    audio_.play(SoundEffect::Rotate);
     fallClock_.restart();
-    if (board_.collides(currentPiece_)) state_ = GameState::Over;
+    if (match_.isOver())
+        endGame();
+    else
+        saveMatch();
+}
+
+void Game::finishTurn(const TurnResult& result) {
+    if (!result.hasLocked) return;
+
+    fallClock_.restart();
+    if (result.clearedRows > 0) audio_.play(SoundEffect::Clear);
+
+    if (match_.isOver())
+        endGame();
+    else
+        saveMatch();
 }
 
 void Game::draw(sf::RenderWindow& window) {
-    Renderer renderer(window, font_);
+    Renderer renderer(window, font_, THEMES[settings_.theme],
+                      static_cast<BlockStyle>(settings_.blockStyle));
     renderer.clear();
 
-    if (state_ == GameState::Menu)
-        renderer.drawMenu(menu_);
-    else
-        drawMatch(renderer);
+    switch (state_) {
+        case GameState::Menu:
+            renderer.drawMenu(menu_, "ARROWS or MOUSE to choose     ENTER or CLICK to select");
+            break;
+        case GameState::Options:
+            renderer.drawMenu(menu_, "LEFT / RIGHT or MOUSE BUTTONS to change     ESC back");
+            renderer.drawBlockSamples();
+            break;
+        case GameState::Keys:
+            renderer.drawMenu(menu_, "SELECT an action, then press its new key     ESC back");
+            break;
+        default:
+            drawMatch(renderer);
+            break;
+    }
 
     window.display();
 }
 
 void Game::drawMatch(Renderer& renderer) {
-    renderer.drawBoard(board_);
-    if (state_ != GameState::Over) {
-        renderer.drawGhostPiece(board_.dropped(currentPiece_));
-        renderer.drawFallingPiece(currentPiece_);
-    }
-    renderer.drawNextPiece(nextPiece_);
-    renderer.drawScore(score_);
+    const std::string holdKey = keyName(settings_.controls.keyFor(Action::Hold));
+    const std::string pauseKey = keyName(settings_.controls.keyFor(Action::Pause));
 
-    if (state_ == GameState::Paused) renderer.drawOverlay("PAUSED", "P resume    ESC menu");
-    if (state_ == GameState::Over) renderer.drawOverlay("GAME OVER", "ENTER to restart");
+    renderer.drawBoard(match_.board());
+    if (state_ != GameState::Over) {
+        if (settings_.isGhostVisible) renderer.drawGhostPiece(match_.ghostPiece());
+        renderer.drawFallingPiece(match_.currentPiece());
+    }
+    renderer.drawNextPiece(match_.nextPiece());
+    renderer.drawHeldPiece(match_.heldPiece(), holdKey);
+    renderer.drawScore(match_.score());
+
+    if (state_ == GameState::Paused) renderer.drawOverlay("PAUSED", pauseKey + " resume    ESC menu");
+    if (state_ == GameState::Over) renderer.drawOverlay("GAME OVER", "ENTER restart    ESC menu");
 }

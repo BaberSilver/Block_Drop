@@ -7,6 +7,7 @@
 class Board {
 public:
     int colorAt(int row, int col) const { return cells_[row][col]; }
+    void setColorAt(int row, int col, int color) { cells_[row][col] = color; }
     bool collides(const Piece& piece) const;
     bool tryMove(Piece& piece, int dx, int dy) const;
     bool tryRotate(Piece& piece) const;
