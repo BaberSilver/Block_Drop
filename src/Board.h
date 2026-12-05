@@ -9,6 +9,7 @@ public:
     int colorAt(int row, int col) const { return cells_[row][col]; }
     bool collides(const Piece& piece) const;
     bool tryMove(Piece& piece, int dx, int dy) const;
+    bool lock(const Piece& piece);
 
 private:
     std::array<std::array<int, config::COLS>, config::ROWS> cells_{};

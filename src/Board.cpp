@@ -25,3 +25,19 @@ bool Board::tryMove(Piece& piece, int dx, int dy) const {
     piece = moved;
     return true;
 }
+
+bool Board::lock(const Piece& piece) {
+    bool fitsInside = true;
+    for (int row = 0; row < config::SHAPE_SIZE; row++) {
+        for (int col = 0; col < config::SHAPE_SIZE; col++) {
+            if (!piece.isFilled(row, col)) continue;
+
+            const int boardRow = piece.y + row;
+            if (boardRow < 0)
+                fitsInside = false;
+            else
+                cells_[boardRow][piece.x + col] = piece.type;
+        }
+    }
+    return fitsInside;
+}

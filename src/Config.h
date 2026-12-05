@@ -1,6 +1,5 @@
 #pragma once
 
-// Sizes and screen positions shared across the game.
 namespace config {
 
 constexpr int ROWS = 20;
@@ -24,5 +23,6 @@ constexpr float NEXT_PIECE_Y = 70.f;
 
 constexpr int SPAWN_X = 3;
 constexpr int SPAWN_Y = -1;
+constexpr float FALL_DELAY_SECONDS = 0.5f;
 
 }
