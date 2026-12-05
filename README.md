@@ -4,9 +4,11 @@
 
 A falling-block puzzle game written in C++17 with [SFML 3](https://www.sfml-dev.org/), with saved games, a hold piece, changeable keys, mouse play and several themes.
 
+This is a personal learning project. It is a recreation of a classic game, shared for free and not for sale.
+
 ## Download
 
-Get the ZIP for your system from the [Releases page](https://github.com/BaberSilver/Tetris_SFML/releases), unzip it and keep the `assets` folder next to the program.
+Get the ZIP for your system from the [Releases page](https://github.com/BaberSilver/-Block_Drop/releases), unzip it and keep the `assets` folder next to the program.
 
 | System | How to start |
 |---|---|
@@ -72,8 +74,8 @@ sudo apt install libxrandr-dev libxcursor-dev libxi-dev libudev-dev libfreetype-
 Then build and run:
 
 ```bash
-git clone https://github.com/BaberSilver/Tetris_SFML.git
-cd Tetris_SFML
+git clone https://github.com/BaberSilver/-Block_Drop.git BlockDrop
+cd BlockDrop
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ./build/bin/BlockDrop
@@ -101,7 +103,7 @@ cpack -C Release
 | `resources/` | Windows program icon |
 | `tools/` | Scripts that regenerate the audio and icons |
 
-## Roadmap
+## Possible improvements
 
 - Android version with touch controls
 - Installers for Windows and Linux
@@ -110,7 +112,7 @@ cpack -C Release
 
 - Code license: see [LICENSE.md](LICENSE.md)
 - Library: [SFML](https://www.sfml-dev.org/) (zlib/png license)
-- Font: [Orbitron](https://fonts.google.com/specimen/Orbitron) (SIL Open Font License)
+- Font: [Orbitron](https://fonts.google.com/specimen/Orbitron) ([SIL Open Font License](assets/OFL.txt))
 - Music: public-domain melodies ("Korobeiniki", "Ode to Joy", Minuet in G), synthesized by the included script
 - Project setup started from the [SFML CMake template](https://github.com/SFML/cmake-sfml-project)
 
