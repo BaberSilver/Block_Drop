@@ -41,6 +41,11 @@ bool Board::tryRotate(Piece& piece) const {
     return false;
 }
 
+Piece Board::dropped(Piece piece) const {
+    while (tryMove(piece, 0, 1)) {}
+    return piece;
+}
+
 bool Board::lock(const Piece& piece) {
     bool fitsInside = true;
     for (int row = 0; row < config::SHAPE_SIZE; row++) {

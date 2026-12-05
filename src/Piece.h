@@ -12,7 +12,8 @@ struct Piece {
     bool isFilled(int row, int col) const {
         return cells[row * config::SHAPE_SIZE + col] != 0;
     }
-        int rotationSize() const {
+
+    int rotationSize() const {
         const bool usesFullGrid = type == config::I_TYPE || type == config::O_TYPE;
         return usesFullGrid ? config::SHAPE_SIZE : config::SHAPE_SIZE - 1;
     }

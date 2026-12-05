@@ -4,6 +4,7 @@
 #include <optional>
 
 #include "Board.h"
+#include "Menu.h"
 #include "Renderer.h"
 #include "Score.h"
 #include "ShapeLibrary.h"
@@ -20,6 +21,7 @@ private:
     ShapeLibrary shapes_;
     Board board_;
     Score score_;
+    Menu menu_;
     sf::Font font_;
     Piece currentPiece_{};
     Piece nextPiece_{};
@@ -30,9 +32,11 @@ private:
     void handleEvents(sf::RenderWindow& window);
     void handleKeyPress(sf::Keyboard::Key key);
     void perform(Action action);
+    void navigateMenu(Action action);
     void controlPiece(Action action);
 
     void startNewGame();
+    void openMenu();
     void pause();
     void resume();
 
