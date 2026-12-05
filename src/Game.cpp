@@ -84,7 +84,7 @@ void Game::perform(Action action) {
 }
 
 void Game::update() {
-    const bool isTimeToFall = fallClock_.getElapsedTime().asSeconds() >= config::FALL_DELAY_SECONDS;
+    const bool isTimeToFall = fallClock_.getElapsedTime().asSeconds() >= score_.fallDelaySeconds();
     if (isOver_ || !isTimeToFall) return;
 
     moveDownOrLock();
@@ -103,10 +103,13 @@ void Game::hardDrop() {
 }
 
 void Game::lockCurrentPiece() {
-    if (board_.lock(currentPiece_))
-        spawnNextPiece();
-    else
+    if (!board_.lock(currentPiece_)) {
         isOver_ = true;
+        return;
+    }
+
+    score_.addClearedLines(board_.clearFullRows());
+    spawnNextPiece();
 }
 
 void Game::spawnNextPiece() {
@@ -121,5 +124,6 @@ void Game::drawGameScreen(sf::RenderWindow& window) {
     renderer.drawBoard(board_);
     if (!isOver_) renderer.drawFallingPiece(currentPiece_);
     renderer.drawNextPiece(nextPiece_);
+    renderer.drawScore(score_);
     window.display();
 }

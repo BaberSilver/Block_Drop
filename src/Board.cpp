@@ -56,3 +56,22 @@ bool Board::lock(const Piece& piece) {
     }
     return fitsInside;
 }
+
+int Board::clearFullRows() {
+    int targetRow = config::ROWS - 1;
+    for (int sourceRow = config::ROWS - 1; sourceRow >= 0; sourceRow--) {
+        if (!isRowFull(sourceRow))
+            cells_[targetRow--] = cells_[sourceRow];
+    }
+
+    const int clearedCount = targetRow + 1;
+    while (targetRow >= 0)
+        cells_[targetRow--].fill(0);
+    return clearedCount;
+}
+
+bool Board::isRowFull(int row) const {
+    for (int cell : cells_[row])
+        if (cell == 0) return false;
+    return true;
+}

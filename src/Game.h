@@ -5,6 +5,7 @@
 
 #include "Board.h"
 #include "ShapeLibrary.h"
+#include "Score.h"
 
 enum class Action { MoveLeft, MoveRight, Rotate, SoftDrop, HardDrop };
 
@@ -16,6 +17,7 @@ public:
 private:
     ShapeLibrary shapes_;
     Board board_;
+    Score score_;
     sf::Font font_;
     Piece currentPiece_{};
     Piece nextPiece_{};

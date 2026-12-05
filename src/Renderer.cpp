@@ -21,6 +21,7 @@ const sf::Color BORDER(0, 220, 255);
 constexpr float BORDER_THICKNESS = 3.f;
 constexpr float CELL_GAP = 1.f;
 constexpr unsigned LABEL_SIZE = 18;
+constexpr unsigned VALUE_SIZE = 28;
 
 sf::Vector2f cellPosition(sf::Vector2f origin, int row, int col) {
     return {origin.x + col * config::CELL, origin.y + row * config::CELL};
@@ -54,6 +55,17 @@ void Renderer::drawFallingPiece(const Piece& piece) {
 void Renderer::drawNextPiece(const Piece& piece) {
     drawText("NEXT", LABEL_SIZE, {config::NEXT_X, config::NEXT_LABEL_Y});
     drawShape(piece, {config::NEXT_X, config::NEXT_PIECE_Y}, 0);
+}
+
+void Renderer::drawScore(const Score& score) {
+    drawStat("SCORE", score.points(), config::STATS_Y);
+    drawStat("LEVEL", score.level(), config::STATS_Y + config::STATS_SPACING);
+    drawStat("LINES", score.lines(), config::STATS_Y + 2 * config::STATS_SPACING);
+}
+
+void Renderer::drawStat(const std::string& label, int value, float y) {
+    drawText(label, LABEL_SIZE, {config::STATS_X, y});
+    drawText(std::to_string(value), VALUE_SIZE, {config::STATS_X, y + config::STATS_VALUE_OFFSET});
 }
 
 void Renderer::drawBorder() {
