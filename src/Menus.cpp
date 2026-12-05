@@ -33,7 +33,7 @@ Menu makeMainMenu(bool canContinue) {
     items.push_back({Command::NewGame, "NEW GAME"});
     items.push_back({Command::OpenOptions, "OPTIONS"});
     items.push_back({Command::Quit, "QUIT"});
-    return Menu("TETRIS", items, MAIN_TOP, MAIN_SPACING);
+    return Menu("BLOCK DROP", items, MAIN_TOP, MAIN_SPACING);
 }
 
 Menu makeOptionsMenu(const Settings& settings) {

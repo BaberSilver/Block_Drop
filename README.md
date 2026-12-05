@@ -1,4 +1,6 @@
-# Tetris SFML
+<img src="assets/icon.png" alt="Block Drop icon" width="96">
+
+# Block Drop
 
 A falling-block puzzle game written in C++17 with [SFML 3](https://www.sfml-dev.org/), with saved games, a hold piece, changeable keys, mouse play and several themes.
 
@@ -8,8 +10,8 @@ Get the ZIP for your system from the [Releases page](https://github.com/BaberSil
 
 | System | How to start |
 |---|---|
-| Windows | Double-click `main.exe` |
-| Linux | Run `./main` from the unzipped folder |
+| Windows | Double-click `BlockDrop.exe` |
+| Linux | Run `./BlockDrop` from the unzipped folder |
 
 ## Features
 
@@ -51,8 +53,8 @@ The level goes up every 10 cleared rows.
 
 | System | Folder |
 |---|---|
-| Linux | `~/.local/share/Tetris_SFML/` (or `$XDG_DATA_HOME/Tetris_SFML/`) |
-| Windows | `%APPDATA%\Tetris_SFML\` |
+| Linux | `~/.local/share/BlockDrop/` (or `$XDG_DATA_HOME/BlockDrop/`) |
+| Windows | `%APPDATA%\BlockDrop\` |
 
 ## Build from source
 
@@ -74,10 +76,10 @@ git clone https://github.com/BaberSilver/Tetris_SFML.git
 cd Tetris_SFML
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
-./build/bin/main
+./build/bin/BlockDrop
 ```
 
-With Visual Studio on Windows, the program is at `build\bin\Release\main.exe`.
+With Visual Studio on Windows, the program is at `build\bin\Release\BlockDrop.exe`.
 
 To create a ZIP for sharing:
 
@@ -95,8 +97,9 @@ cpack -C Release
 | `src/Renderer.*`, `src/Theme.h` | Drawing and designs |
 | `src/Audio.*` | Music and sound effects |
 | `src/Settings.*`, `src/Storage.*`, `src/Controls.h` | Preferences, key bindings and saving |
-| `assets/` | Font, shapes and audio |
-| `tools/generate_audio.py` | Regenerates the audio files |
+| `assets/` | Font, shapes, audio and window icon |
+| `resources/` | Windows program icon |
+| `tools/` | Scripts that regenerate the audio and icons |
 
 ## Roadmap
 

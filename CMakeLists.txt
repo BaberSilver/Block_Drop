@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(CMakeSFMLProject VERSION 1.0.0 LANGUAGES CXX)
+project(BlockDrop VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
@@ -15,7 +15,7 @@ FetchContent_Declare(SFML
     SYSTEM)
 FetchContent_MakeAvailable(SFML)
 
-add_executable(main
+add_executable(BlockDrop
     src/main.cpp
     src/Game.cpp
     src/Board.cpp
@@ -28,18 +28,26 @@ add_executable(main
     src/Menus.cpp
     src/GameInput.cpp
     src/GameMenus.cpp)
-target_compile_features(main PRIVATE cxx_std_17)
-target_link_libraries(main PRIVATE SFML::Graphics SFML::Audio)
+target_compile_features(BlockDrop PRIVATE cxx_std_17)
+target_link_libraries(BlockDrop PRIVATE SFML::Graphics SFML::Audio)
 
-set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT main)
+# On Windows: no console window behind the game, and an icon inside the .exe
+if(WIN32)
+    enable_language(RC)
+    set_target_properties(BlockDrop PROPERTIES WIN32_EXECUTABLE TRUE)
+    target_link_libraries(BlockDrop PRIVATE SFML::Main)
+    target_sources(BlockDrop PRIVATE resources/app.rc)
+endif()
+
+set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT BlockDrop)
 
 add_custom_target(copy_assets
     COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_CURRENT_SOURCE_DIR}/assets $<TARGET_FILE_DIR:main>/assets)
-add_dependencies(main copy_assets)
+        ${CMAKE_CURRENT_SOURCE_DIR}/assets $<TARGET_FILE_DIR:BlockDrop>/assets)
+add_dependencies(BlockDrop copy_assets)
 
-install(TARGETS main RUNTIME DESTINATION .)
+install(TARGETS BlockDrop RUNTIME DESTINATION .)
 install(DIRECTORY assets DESTINATION .)
-set(CPACK_PACKAGE_NAME Tetris)
+set(CPACK_PACKAGE_NAME BlockDrop)
 set(CPACK_GENERATOR ZIP)
 include(CPack)

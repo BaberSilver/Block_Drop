@@ -29,6 +29,7 @@ private:
     Settings settings_;
     Menu menu_;
     sf::Font font_;
+    sf::Image icon_;
     sf::Clock fallClock_;
     GameState state_ = GameState::Menu;
     std::optional<Action> awaitingKey_;

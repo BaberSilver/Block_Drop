@@ -7,7 +7,7 @@
 
 namespace {
 
-constexpr const char* APP_FOLDER = "Tetris_SFML";
+constexpr const char* APP_FOLDER = "BlockDrop";
 constexpr const char* SETTINGS_FILE = "settings.txt";
 constexpr const char* MATCH_FILE = "savegame.txt";
 
