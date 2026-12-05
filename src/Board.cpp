@@ -26,6 +26,21 @@ bool Board::tryMove(Piece& piece, int dx, int dy) const {
     return true;
 }
 
+bool Board::tryRotate(Piece& piece) const {
+    constexpr std::array<int, 5> wallKicks = {0, -1, 1, -2, 2};
+    const Piece rotated = piece.rotatedClockwise();
+
+    for (int shift : wallKicks) {
+        Piece candidate = rotated;
+        candidate.x += shift;
+        if (!collides(candidate)) {
+            piece = candidate;
+            return true;
+        }
+    }
+    return false;
+}
+
 bool Board::lock(const Piece& piece) {
     bool fitsInside = true;
     for (int row = 0; row < config::SHAPE_SIZE; row++) {

@@ -6,6 +6,13 @@ constexpr int ROWS = 20;
 constexpr int COLS = 10;
 
 constexpr int PIECE_TYPES = 7;
+constexpr int I_TYPE = 1;
+constexpr int O_TYPE = 2;
+constexpr int T_TYPE = 3;
+constexpr int S_TYPE = 4;
+constexpr int Z_TYPE = 5;
+constexpr int J_TYPE = 6;
+constexpr int L_TYPE = 7;
 constexpr int SHAPE_SIZE = 4;
 constexpr int SHAPE_CELLS = SHAPE_SIZE * SHAPE_SIZE;
 
@@ -24,5 +31,4 @@ constexpr float NEXT_PIECE_Y = 70.f;
 constexpr int SPAWN_X = 3;
 constexpr int SPAWN_Y = -1;
 constexpr float FALL_DELAY_SECONDS = 0.5f;
-
 }

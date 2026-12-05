@@ -5,6 +5,21 @@
 
 #include "Renderer.h"
 
+namespace {
+
+std::optional<Action> toAction(sf::Keyboard::Key key) {
+    switch (key) {
+        case sf::Keyboard::Key::Left:  return Action::MoveLeft;
+        case sf::Keyboard::Key::Right: return Action::MoveRight;
+        case sf::Keyboard::Key::Up:    return Action::Rotate;
+        case sf::Keyboard::Key::Down:  return Action::SoftDrop;
+        case sf::Keyboard::Key::Space: return Action::HardDrop;
+        default:                       return std::nullopt;
+    }
+}
+
+}
+
 bool Game::loadAssets() {
     if (!shapes_.load(ASSET_DIR "shapes.txt")) return false;
 
@@ -34,6 +49,37 @@ void Game::handleEvents(sf::RenderWindow& window) {
     while (const std::optional event = window.pollEvent()) {
         if (event->is<sf::Event::Closed>())
             window.close();
+
+        if (const auto* pressed = event->getIf<sf::Event::KeyPressed>())
+            handleKeyPress(pressed->code);
+
+        if (const auto* released = event->getIf<sf::Event::KeyReleased>()) {
+            if (toAction(released->code) == Action::HardDrop)
+                isHardDropHeld_ = false;
+        }
+    }
+}
+
+void Game::handleKeyPress(sf::Keyboard::Key key) {
+    const std::optional<Action> action = toAction(key);
+    if (!action) return;
+
+    const bool isRepeatedHardDrop = action == Action::HardDrop && isHardDropHeld_;
+    if (isRepeatedHardDrop) return;
+
+    if (action == Action::HardDrop) isHardDropHeld_ = true;
+    perform(*action);
+}
+
+void Game::perform(Action action) {
+    if (isOver_) return;
+
+    switch (action) {
+        case Action::MoveLeft:  board_.tryMove(currentPiece_, -1, 0); break;
+        case Action::MoveRight: board_.tryMove(currentPiece_, 1, 0);  break;
+        case Action::Rotate:    board_.tryRotate(currentPiece_);      break;
+        case Action::SoftDrop:  moveDownOrLock();                     break;
+        case Action::HardDrop:  hardDrop();                           break;
     }
 }
 
@@ -46,8 +92,17 @@ void Game::update() {
 }
 
 void Game::moveDownOrLock() {
-    if (board_.tryMove(currentPiece_, 0, 1)) return;
+    if (!board_.tryMove(currentPiece_, 0, 1))
+        lockCurrentPiece();
+}
 
+void Game::hardDrop() {
+    while (board_.tryMove(currentPiece_, 0, 1)) {}
+    lockCurrentPiece();
+    fallClock_.restart();
+}
+
+void Game::lockCurrentPiece() {
     if (board_.lock(currentPiece_))
         spawnNextPiece();
     else
